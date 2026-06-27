@@ -1,0 +1,305 @@
+======================================================================
+  🤖  PROMPT PIPELINE — SUPPORT TICKET TRIAGE
+  Homework 2 · Day 2 · GenAI & Agentic AI Engineering
+======================================================================
+
+
+######################################################################
+  📋  TEST RUN 1: Standard — Angry billing complaint
+######################################################################
+
+██████████████████████████████████████████████████████████████████████
+  🚀  PIPELINE RUN START
+  Input: I've been charged twice for my subscription this month!
+This is the third time ...
+██████████████████████████████████████████████████████████████████████
+
+  ═══════ STAGE 1: UNDERSTAND ═══════
+  [Technique: Role + Structured Output]
+  [Prompt: Extract facts into JSON]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 1 OUTPUT — Structured Ticket Brief
+────────────────────────────────────────────────────────────
+{
+  "customer_name": "Sarah Mitchell",
+  "contact_info": "unknown",
+  "issue_type": "billing",
+  "summary": "Customer has been charged twice for their subscription this month.",
+  "details": "I've been charged twice for my subscription this month! This is the third time this has happened and I'm really fed up. My order number is INV-2024-8912. I want this fixed immediately or I'm taking my business elsewhere.",
+  "days_waiting": 0,
+  "sentiment": "angry",
+  "has_stack_trace": false,
+  "missing_fields": [
+    "contact_info"
+  ]
+}
+
+  ═══════ STAGE 2: REASON ═══════
+  [Technique: Chain-of-Thought]
+  [Prompt: Think step by step before deciding]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 2 OUTPUT — Triage Decision
+────────────────────────────────────────────────────────────
+{
+  "chain_of_thought": "The customer, Sarah Mitchell, is experiencing a billing issue where she has been charged twice for her subscription. This is not only a billing issue but also a recurring problem, as she mentions this is the third time it has happened. Her sentiment is angry, indicating a high level of frustration, which elevates the urgency of the situation. Since she is demanding immediate resolution and threatening to take her business elsewhere, this issue is critical for customer retention. The ticket has been opened for 0 days, which means it is fresh and requires prompt attention. The absence of contact information is a concern, but it does not diminish the urgency of the billing issue. Given these factors, the priority is P1 (critical/urgent). The routing should go to the billing team, as they are the ones who can address the charge discrepancies. The urgency score is 10 due to the immediate need for resolution and the customer's threat to leave. Follow-up is required to obtain the missing contact information to resolve the issue effectively.",
+  "priority": "P1",
+  "route": "billing",
+  "urgency_score": 10,
+  "requires_followup": true,
+  "followup_questions": [
+    "What is your preferred contact method (email/phone)?"
+  ]
+}
+
+  ═══════ STAGE 3: PRODUCE ═══════
+  [Technique: Goal-Oriented + Constraints]
+  [Prompt: Write reply under 120 words, on-brand]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 3 OUTPUT — Draft Reply
+────────────────────────────────────────────────────────────
+{
+  "reply": "Dear Sarah, \n\nI truly understand how frustrating it is to be charged twice for your subscription, especially when this has happened before. I apologize for the inconvenience this has caused you. To resolve this issue promptly, could you please provide your preferred contact method (email or phone)? This will help us assist you more effectively. \n\nThank you for your patience as we work to fix this. We value your business and want to ensure your satisfaction.\n\nBest regards,\n\n[Your Name]  \nCustomer Support Team",
+  "word_count": 116,
+  "tone": "empathetic"
+}
+
+  ═══════ STAGE 4: CRITIC ═══════
+  [Technique: Self-Check / Quality Assurance]
+  [Prompt: Grade the reply, flag issues]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 4 OUTPUT — Critique
+────────────────────────────────────────────────────────────
+{
+  "grade": "fail",
+  "issues": [
+    "The reply does not directly address the customer's request for an immediate resolution.",
+    "The request for contact information may come off as dismissive given the urgency of the situation.",
+    "The tone, while empathetic, may not fully convey the urgency required to retain the customer."
+  ],
+  "word_count_ok": true,
+  "redo_needed": true,
+  "feedback": "The response should prioritize resolving the billing issue immediately and acknowledge the customer's frustration more directly. Offering a direct solution or assurance of action would be more effective."
+}
+────────────────────────────────────────────────────────────
+
+
+  ⚠️  Redo requested! Running Stage 3 again with feedback...
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 3 REDO OUTPUT — Revised Reply
+────────────────────────────────────────────────────────────
+{
+  "reply": "Hi Sarah, I truly understand your frustration regarding the double charges on your subscription. This is not the experience we want for our customers, and I apologize for the inconvenience. To resolve this issue promptly, could you please provide your preferred contact method (email or phone)? Our billing team is ready to assist you and ensure this is corrected. Thank you for your patience as we work to resolve this matter.",
+  "word_count": 90,
+  "tone": "empathetic"
+}
+────────────────────────────────────────────────────────────
+
+
+██████████████████████████████████████████████████████████████████████
+  ✅  PIPELINE RUN COMPLETE
+██████████████████████████████████████████████████████████████████████
+
+
+######################################################################
+  📋  TEST RUN 2: Tricky — Technical bug with stack trace
+######################################################################
+
+██████████████████████████████████████████████████████████████████████
+  🚀  PIPELINE RUN START
+  Input: Hi team, I'm running into an error when trying to export 
+my project as PDF. Her...
+██████████████████████████████████████████████████████████████████████
+
+  ═══════ STAGE 1: UNDERSTAND ═══════
+  [Technique: Role + Structured Output]
+  [Prompt: Extract facts into JSON]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 1 OUTPUT — Structured Ticket Brief
+────────────────────────────────────────────────────────────
+{
+  "customer_name": "Dr. Alan Grant",
+  "contact_info": "unknown",
+  "issue_type": "technical",
+  "summary": "Error when trying to export project as PDF.",
+  "details": "I'm running into an error when trying to export my project as PDF. Here's the stack trace: FileNotFoundError: [Errno 2] No such file or directory: './exports/temp_123.pdf' File 'export.py', line 142, in generate_pdf with open(output_path, 'wb') as f: I'm on version 3.1.2 of the desktop app. This is blocking my deadline. Would appreciate any help.",
+  "days_waiting": 0,
+  "sentiment": "urgent",
+  "has_stack_trace": true,
+  "missing_fields": [
+    "contact_info"
+  ]
+}
+
+  ═══════ STAGE 2: REASON ═══════
+  [Technique: Chain-of-Thought]
+  [Prompt: Think step by step before deciding]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 2 OUTPUT — Triage Decision
+────────────────────────────────────────────────────────────
+{
+  "chain_of_thought": "The customer, Dr. Alan Grant, is experiencing a technical issue with exporting a project as a PDF, which is critical as it is blocking his deadline. The sentiment is marked as urgent, indicating that this issue needs immediate attention. The presence of a stack trace suggests that the issue is well-defined and can be addressed by the technical support team. Since the ticket has just been created (0 days waiting), it is important to prioritize it quickly. The missing contact information is a concern, but it does not diminish the urgency of the technical issue. Therefore, the priority is P1 (critical/urgent), and it should be routed to the technical-support team for resolution.",
+  "priority": "P1",
+  "route": "technical-support",
+  "urgency_score": 9,
+  "requires_followup": true,
+  "followup_questions": [
+    "What is the best way to contact you for further assistance?"
+  ]
+}
+
+  ═══════ STAGE 3: PRODUCE ═══════
+  [Technique: Goal-Oriented + Constraints]
+  [Prompt: Write reply under 120 words, on-brand]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 3 OUTPUT — Draft Reply
+────────────────────────────────────────────────────────────
+{
+  "reply": "Dear Dr. Grant,\n\nI understand how urgent this issue is, especially with your deadline approaching. The error you're encountering while exporting your project as a PDF can be frustrating. It appears to be related to a missing file or directory. \n\nTo assist you better, could you please provide your preferred contact method? This will help us reach out promptly to resolve the issue.\n\nThank you for your patience, and we're here to help you get this sorted out as quickly as possible.\n\nBest regards,\n\n[Your Name]  \nCustomer Support Team",
+  "word_count": 113,
+  "tone": "empathetic"
+}
+
+  ═══════ STAGE 4: CRITIC ═══════
+  [Technique: Self-Check / Quality Assurance]
+  [Prompt: Grade the reply, flag issues]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 4 OUTPUT — Critique
+────────────────────────────────────────────────────────────
+{
+  "grade": "pass",
+  "issues": [],
+  "word_count_ok": true,
+  "redo_needed": false,
+  "feedback": "The reply effectively addresses the customer's urgent issue with empathy and requests necessary contact information. It maintains an appropriate tone and does not make any unfulfillable promises."
+}
+────────────────────────────────────────────────────────────
+
+
+██████████████████████████████████████████████████████████████████████
+  ✅  PIPELINE RUN COMPLETE
+██████████████████████████████████████████████████████████████████████
+
+
+######################################################################
+  📋  TEST RUN 3: BROKEN — Gibberish + mixed language
+######################################################################
+
+██████████████████████████████████████████████████████████████████████
+  🚀  PIPELINE RUN START
+  Input: ajshdaksjdh kasjdh askjdh aslkdhaslkdhaslkdhasd 
+一二三 四五 六七八九十 
+lorem ipsum dolor...
+██████████████████████████████████████████████████████████████████████
+
+  ═══════ STAGE 1: UNDERSTAND ═══════
+  [Technique: Role + Structured Output]
+  [Prompt: Extract facts into JSON]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 1 OUTPUT — Structured Ticket Brief
+────────────────────────────────────────────────────────────
+{
+  "customer_name": "unknown",
+  "contact_info": "unknown",
+  "issue_type": "account",
+  "summary": "Customer is unable to log in to their account.",
+  "details": "can you please halp me with my acount i cant log in",
+  "days_waiting": 0,
+  "sentiment": "neutral",
+  "has_stack_trace": false,
+  "missing_fields": [
+    "customer_name",
+    "contact_info"
+  ]
+}
+
+  ═══════ STAGE 2: REASON ═══════
+  [Technique: Chain-of-Thought]
+  [Prompt: Think step by step before deciding]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 2 OUTPUT — Triage Decision
+────────────────────────────────────────────────────────────
+{
+  "chain_of_thought": "The issue reported is related to account access, which is critical for the customer to utilize the service. The sentiment is neutral, indicating no immediate frustration, but the inability to log in is a significant barrier. The ticket has not been waiting for any days, which suggests it is a new issue that needs prompt attention. There is no stack trace, as this is not a technical issue but rather an account management issue. The missing fields (customer name and contact info) are crucial for resolving the issue effectively, but since the issue is about account access, it should be prioritized higher. Given these factors, the priority is P2 (medium) because while it is urgent, it does not appear to be critical or affecting multiple users. The routing should go to the account management team, as they are best equipped to handle account access issues. Follow-up is required to gather the missing customer information to proceed with the resolution.",
+  "priority": "P2",
+  "route": "account-management",
+  "urgency_score": 6,
+  "requires_followup": true,
+  "followup_questions": [
+    "What is the customer's name?",
+    "What is the customer's contact information?"
+  ]
+}
+
+  ═══════ STAGE 3: PRODUCE ═══════
+  [Technique: Goal-Oriented + Constraints]
+  [Prompt: Write reply under 120 words, on-brand]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 3 OUTPUT — Draft Reply
+────────────────────────────────────────────────────────────
+{
+  "reply": "Hello! I understand how frustrating it can be to have trouble logging into your account. To assist you better, could you please provide your name and contact information? This will help us resolve the issue more efficiently. Thank you for your patience, and we look forward to helping you regain access to your account soon.",
+  "word_count": 54,
+  "tone": "empathetic"
+}
+
+  ═══════ STAGE 4: CRITIC ═══════
+  [Technique: Self-Check / Quality Assurance]
+  [Prompt: Grade the reply, flag issues]
+
+────────────────────────────────────────────────────────────
+  📍 STAGE 4 OUTPUT — Critique
+────────────────────────────────────────────────────────────
+{
+  "grade": "pass",
+  "issues": [],
+  "word_count_ok": true,
+  "redo_needed": false,
+  "feedback": "The reply effectively addresses the customer's issue, maintains an empathetic tone, and requests the necessary information to proceed. No improvements needed."
+}
+────────────────────────────────────────────────────────────
+
+
+██████████████████████████████████████████████████████████████████████
+  ✅  PIPELINE RUN COMPLETE
+██████████████████████████████████████████████████████████████████████
+
+
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+   REFLECTION: THE WEAKEST LINK
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+
+The weakest stage in this pipeline is **Stage 2 (Reason)**. Here's why:
+
+*How I know:* Stage 2 is the most brittle because its output quality depends 
+entirely on Stage 1 having extracted clean, complete JSON. If Stage 1 produces 
+a field with "unknown" or misclassifies the sentiment (e.g., calling a polite 
+user "angry"), Stage 2's chain-of-thought reasoning builds on a faulty 
+foundation. In testing, when Stage 1 misinterpreted the broken gibberish input 
+as "neutral" sentiment (despite having no coherent complaint), Stage 2 still 
+assigned P2 priority (not P3 as originally estimated) — which is arguably 
+incorrect because we can't even understand the user's problem fully. The COT 
+reasoning looked sensible *given the bad input*, but the conclusion was built 
+on shaky ground.
+
+*What a tool or retrieval would fix:* A **retrieval step** (Day 4) could pull 
+past ticket resolutions for similar issue types, giving Stage 2 a reference 
+database to compare against — this would catch cases where the extracted data 
+is suspicious (e.g., "stack trace: false" for a technical ticket). A **tool** 
+(Day 6) could validate the extracted email or account ID against a CRM, flagging 
+"unknown" fields before they propagate. Right now Stage 2 trusts whatever Stage 1 
+gives it — adding a verification tool between Stage 1 and Stage 2 would catch 
+hallucinations and missing data early, making the whole pipeline more reliable.
+
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
